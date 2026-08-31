@@ -1,9 +1,17 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-center justify-center px-4 text-center">
-      <p className="mb-4 text-xs tracking-[0.2em] text-gold uppercase">
+      <Image
+        src="/logo.png"
+        alt="Fama MZL"
+        width={64}
+        height={64}
+        className="size-16 rounded-2xl object-cover ring-1 ring-gold/40"
+      />
+      <p className="mt-4 mb-3 text-xs tracking-[0.2em] text-gold uppercase">
         FreeAgents · MVP Fama MZL
       </p>
       <h1 className="font-serif text-4xl leading-[1.15] text-balance sm:text-5xl">

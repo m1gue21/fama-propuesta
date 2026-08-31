@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
@@ -57,7 +58,8 @@ export default function EventPage() {
         amount: cover,
         paidAt: new Date().toISOString(),
         method: METHODS.find((m) => m.id === method)?.label ?? method,
-        used: false,
+        inside: false,
+        movements: [],
       };
       addAttendee(attendee);
       setTicket(attendee);
@@ -69,11 +71,22 @@ export default function EventPage() {
   return (
     <main className="min-h-dvh pb-16">
       <div
-        className="h-44 w-full sm:h-56"
+        className="relative h-44 w-full sm:h-56"
         style={{
           background: `linear-gradient(135deg, ${event.colors.from}, ${event.colors.to})`,
         }}
-      />
+      >
+        <div className="absolute inset-0 bg-black/30" />
+        <div className="absolute left-1/2 top-4 -translate-x-1/2 sm:top-6">
+          <Image
+            src="/logo.png"
+            alt="Fama MZL"
+            width={40}
+            height={40}
+            className="size-10 rounded-full object-cover ring-2 ring-white/60"
+          />
+        </div>
+      </div>
       <div className="mx-auto w-full max-w-3xl px-4">
         <Link
           href="/"
