@@ -8,10 +8,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Attendee, Event } from "./types";
+import type { Attendee, Event, Movement } from "./types";
 import { SEED_EVENTS, SEED_ATTENDEES } from "./seed";
 
-const KEY = "fama-admin-v1";
+const KEY = "fama-admin-v2";
 
 interface Store {
   events: Event[];
@@ -20,11 +20,17 @@ interface Store {
   updateEvent: (e: Event) => void;
   deleteEvent: (id: string) => void;
   addAttendee: (a: Attendee) => void;
-  markUsed: (attendeeId: string, used: boolean) => void;
+  checkIn: (attendeeId: string, at?: string) => void;
+  checkOut: (attendeeId: string, at?: string) => void;
+  toggleBan: (attendeeId: string) => void;
   reset: () => void;
 }
 
 const StoreContext = createContext<Store | null>(null);
+
+function makeMovement(type: "in" | "out", at?: string): Movement {
+  return { id: "m" + Date.now() + Math.random().toString(16).slice(2, 6), type, at: at ?? new Date().toISOString() };
+}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<Event[]>(SEED_EVENTS);
@@ -63,9 +69,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   function addAttendee(a: Attendee) {
     setAttendees((prev) => [a, ...prev]);
   }
-  function markUsed(attendeeId: string, used: boolean) {
+  function checkIn(attendeeId: string, at?: string) {
     setAttendees((prev) =>
-      prev.map((x) => (x.id === attendeeId ? { ...x, used } : x)),
+      prev.map((x) =>
+        x.id === attendeeId
+          ? {
+              ...x,
+              inside: true,
+              movements: [...x.movements, makeMovement("in", at)],
+            }
+          : x,
+      ),
+    );
+  }
+  function checkOut(attendeeId: string, at?: string) {
+    setAttendees((prev) =>
+      prev.map((x) =>
+        x.id === attendeeId
+          ? {
+              ...x,
+              inside: false,
+              movements: [...x.movements, makeMovement("out", at)],
+            }
+          : x,
+      ),
+    );
+  }
+  function toggleBan(attendeeId: string) {
+    setAttendees((prev) =>
+      prev.map((x) =>
+        x.id === attendeeId ? { ...x, banned: !x.banned } : x,
+      ),
     );
   }
   function reset() {
@@ -82,7 +116,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateEvent,
         deleteEvent,
         addAttendee,
-        markUsed,
+        checkIn,
+        checkOut,
+        toggleBan,
         reset,
       }}
     >

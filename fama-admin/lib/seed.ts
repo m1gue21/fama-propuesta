@@ -48,6 +48,10 @@ export const SEED_EVENTS: Event[] = [
   },
 ];
 
+function m(id: string, type: "in" | "out", at: string) {
+  return { id, type, at };
+}
+
 export const SEED_ATTENDEES: Attendee[] = [
   {
     id: "a01",
@@ -58,7 +62,8 @@ export const SEED_ATTENDEES: Attendee[] = [
     amount: 40000,
     paidAt: "2026-08-20T19:14:00",
     method: "Bre-B",
-    used: false,
+    inside: true,
+    movements: [m("m1", "in", "2026-09-12T22:15:00")],
   },
   {
     id: "a02",
@@ -69,7 +74,12 @@ export const SEED_ATTENDEES: Attendee[] = [
     amount: 40000,
     paidAt: "2026-08-21T22:03:00",
     method: "Nequi",
-    used: false,
+    inside: true,
+    movements: [
+      m("m1", "in", "2026-09-12T22:40:00"),
+      m("m2", "out", "2026-09-13T00:10:00"),
+      m("m3", "in", "2026-09-13T00:35:00"),
+    ],
   },
   {
     id: "a03",
@@ -80,7 +90,11 @@ export const SEED_ATTENDEES: Attendee[] = [
     amount: 200000,
     paidAt: "2026-08-22T09:40:00",
     method: "Tarjeta (Wompi)",
-    used: false,
+    inside: false,
+    movements: [
+      m("m1", "in", "2026-09-12T21:50:00"),
+      m("m2", "out", "2026-09-13T01:30:00"),
+    ],
   },
   {
     id: "a04",
@@ -91,7 +105,8 @@ export const SEED_ATTENDEES: Attendee[] = [
     amount: 40000,
     paidAt: "2026-08-25T20:30:00",
     method: "Bre-B",
-    used: true,
+    inside: false,
+    movements: [m("m1", "in", "2026-09-12T23:05:00")],
   },
   {
     id: "a05",
@@ -102,7 +117,8 @@ export const SEED_ATTENDEES: Attendee[] = [
     amount: 50000,
     paidAt: "2026-08-28T18:12:00",
     method: "Tarjeta (Wompi)",
-    used: false,
+    inside: true,
+    movements: [m("m1", "in", "2026-09-12T22:20:00")],
   },
   {
     id: "a06",
@@ -113,6 +129,11 @@ export const SEED_ATTENDEES: Attendee[] = [
     amount: 40000,
     paidAt: "2026-08-30T21:05:00",
     method: "Nequi",
-    used: false,
+    inside: false,
+    movements: [
+      m("m1", "in", "2026-09-12T22:55:00"),
+      m("m2", "out", "2026-09-13T00:45:00"),
+    ],
+    banned: true,
   },
 ];

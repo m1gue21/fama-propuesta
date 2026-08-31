@@ -15,6 +15,12 @@ export interface Event {
   status: EventStatus;
 }
 
+export interface Movement {
+  id: string;
+  type: "in" | "out";
+  at: string;
+}
+
 export interface Attendee {
   id: string;
   eventId: string;
@@ -24,7 +30,9 @@ export interface Attendee {
   amount: number;
   paidAt: string;
   method: string;
-  used: boolean;
+  inside: boolean;
+  movements: Movement[];
+  banned?: boolean;
 }
 
 export type { Event as EventType };
