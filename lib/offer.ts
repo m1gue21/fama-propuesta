@@ -16,9 +16,7 @@ export function eventbriteOn(cover: number) {
 
 export const STEPS = [
   { id: "hoy", label: "Hoy" },
-  { id: "canal", label: "El canal" },
-  { id: "cobros", label: "Cómo pagan" },
-  { id: "noche", label: "Tu noche" },
+  { id: "canal", label: "La noche" },
   { id: "inversion", label: "Tu propuesta" },
 ] as const;
 
@@ -59,46 +57,49 @@ export const TODAY_OPTIONS = [
 
 export const WANTS = [
   {
+    id: "confirmacion",
+    title: "Carrito que abre WhatsApp",
+    description:
+      "Elige boletas, cómo paga, y WhatsApp se abre con el pedido. Adjunta el pantallazo. Sin API.",
+    implies: "El link de la noche",
+  },
+  {
     id: "boleta",
     title: "Vender la entrada en el celular",
-    description: "Link de Instagram → paga → QR. Sin perseguir el chat.",
-    implies: "Boleta virtual",
+    description:
+      "Pasarela integrada: paga en Fama (PSE, Nequi, tarjeta, Bre-B…) y le llega el QR. El recaudo va a la cuenta de ustedes. Abajo marcas cuáles habilitamos.",
+    implies: "La boleta",
   },
   {
     id: "etapas",
     title: "Etapas que suben solas",
     description: "$20k, $40k, $50k, $60k. Por fecha o por cupo, no por flyer.",
-    implies: "Boleta virtual",
-  },
-  {
-    id: "puerta",
-    title: "QR en puerta",
-    description: "Se escanea una vez. Se acabó la discusión de “yo pagué”.",
-    implies: "Boleta virtual",
-  },
-  {
-    id: "mesa_botella",
-    title: "Apartar mesa y botella",
-    description: "En la misma compra del cover. Sello Rojo, Buchanan’s, 1800.",
-    implies: "Boleta virtual",
+    implies: "La boleta",
   },
   {
     id: "lista",
-    title: "Quedarme con la lista",
-    description: "Quién vino, quién no. Para la próxima noche.",
-    implies: "Boleta virtual",
+    title: "Quedarme con quién compró",
+    description: "Quién pagó, quién no. Para la próxima noche.",
+    implies: "La boleta",
   },
   {
-    id: "carta",
-    title: "Carta digital propia",
-    description: "Sale el PDF de UQR. Combos: botella = cover incluido.",
-    implies: "Toda la casa",
+    id: "puerta",
+    title: "QR con entradas y salidas",
+    description:
+      "En puerta se marca cada entrada y cada salida. Se ve y se gestiona desde el admin.",
+    implies: "La boleta",
   },
   {
-    id: "marcas",
-    title: "MiniTK / MotoFest más adelante",
-    description: "La puerta queda abierta. Hoy no se cotiza.",
-    implies: "Después",
+    id: "mesa_botella",
+    title: "Sistema de mesas",
+    description: "Apartar mesa y botella. Sello Rojo, Buchanan’s, 1800.",
+    implies: "Mesas y clientes",
+  },
+  {
+    id: "clientes",
+    title: "Base de quienes ya vinieron",
+    description: "Nombre, noches, mesa. Para invitar a la siguiente.",
+    implies: "Mesas y clientes",
   },
 ] as const;
 
@@ -108,29 +109,104 @@ export type TodayId = (typeof TODAY_OPTIONS)[number]["id"];
 export const LEVELS = [
   {
     id: "pagina",
-    title: "Página de la noche",
-    time: "1–2 semanas",
+    title: "El link de la noche",
+    time: "1 semana",
+    piece: 1_500_000,
+    setup: 1_500_000,
     description:
-      "Landing para Fama se levanta o la próxima fecha. WhatsApp y Nequi. El link ya vende. Todavía no es boleta.",
+      "Daniel arma y cambia las fechas solo: publicar Precupido, bajar Girls Power, subir Love House. Carrito que abre WhatsApp con el pedido y el comprobante. Sin API de Meta. Todavía no es boleta con QR.",
+    includes: [
+      "Admin: crear, editar, ocultar y borrar fechas (lo hace Fama, no nosotros)",
+      "Página de la fecha, con cara de Fama",
+      "Carrito: etapa, cantidad, cómo paga",
+      "WhatsApp se abre con el pedido escrito (link wa.me)",
+      "El cliente adjunta el pantallazo de Nequi o transferencia",
+      "Lista simple de pedidos",
+    ],
+    notIncludes: [
+      "API ni plantillas de WhatsApp",
+      "Cobro automático / pasarela",
+      "QR de un solo uso",
+    ],
+    feeNow:
+      "A los 60 días: $150.000 al mes. Quien entra paga el cover, sin cargo nuestro.",
+    totalHint: "el armado del link",
+    benefit:
+      "Fama publica y baja las noches sin pedirnos un cambio. El pedido llega a WhatsApp escrito y el cliente pega el comprobante. Sirve para vender ya, sin esperar la boleta.",
   },
   {
     id: "boleteria",
-    title: "Boleta virtual",
-    time: "3–5 semanas",
+    title: "La boleta",
+    time: "2–3 semanas",
+    piece: 1_000_000,
+    setup: 2_500_000,
     recommended: true,
     description:
-      "Etapas, pago, QR, puerta, mesa y botella. El recaudo es de Fama. Esto es lo que pediste.",
+      "Encaja el link. La gente paga el cover por etapas, con pasarela integrada, y le llega un QR. En puerta se marcan entradas y salidas. Eso se ve y se gestiona desde el admin. La mesa sigue por chat.",
+    includes: [
+      "Todo lo del link de la noche",
+      "Cover por etapas (preventa / segunda / taquilla)",
+      "Pago en el celular con pasarela integrada. Recaudo a Fama. Tú eliges PSE, Nequi, tarjeta, Bre-B…",
+      "QR por WhatsApp, con conteo de entradas y salidas",
+      "Admin de puerta: marcar entrada/salida, quién está adentro, anular",
+      "Cortesías / lista de quién compró",
+    ],
+    notIncludes: [
+      "Sistema de mesas y base de quienes ya vinieron (la pieza de abajo)",
+    ],
+    feeNow:
+      "A los 60 días: $250.000 al mes. Quien entra paga el cover. La mesa sigue por chat.",
+    totalHint: "incluye el link",
+    benefit:
+      "El cover se cobra en el celular, con pasarela (PSE, Nequi, tarjeta…). Cada persona recibe un QR. En puerta se cuenta quién entra y quién sale, desde el admin. El dinero llega a la cuenta de Fama.",
   },
   {
-    id: "casa_completa",
-    title: "Toda la casa",
-    time: "+3–4 semanas",
+    id: "puerta",
+    title: "Mesas y clientes",
+    time: "4–5 semanas",
+    piece: 1_500_000,
+    setup: 4_000_000,
     description:
-      "Calendario, quienes ya vinieron, carta digital, combos. Cuando Fama opera de nuevo.",
+      "Encaja la boleta. Mesas, quién ya vino, y la barra ve qué está pagado. Fama opera la noche con su gente, no con un Excel.",
+    includes: [
+      "Todo lo de la boleta",
+      "Sistema de mesas (apartar mesa y botella)",
+      "Base de clientes: quién vino, a qué noche, a qué mesa",
+      "La barra ve mesa + botella pagada",
+    ],
+    notIncludes: [],
+    feeNow:
+      "A los 60 días: $350.000 al mes. Quien entra paga el cover.",
+    totalHint: "incluye el link y la boleta",
+    benefit:
+      "Apartas mesa y botella en el mismo sistema. Sabes quién ya vino. La barra ve qué mesa está pagada. La noche no se opera desde un Excel.",
   },
 ] as const;
 
 export type LevelId = (typeof LEVELS)[number]["id"];
+
+export type CheckoutId =
+  | "pse"
+  | "nequi"
+  | "tarjeta"
+  | "breb"
+  | "bancolombia";
+
+export const CHECKOUT: Array<{
+  id: CheckoutId;
+  title: string;
+  hint: string;
+}> = [
+  { id: "pse", title: "PSE", hint: "Los 23 bancos" },
+  { id: "nequi", title: "Nequi", hint: "En el checkout, no al número" },
+  { id: "tarjeta", title: "Tarjeta", hint: "Visa, Mastercard" },
+  { id: "breb", title: "Bre-B", hint: "QR o llave. $0 típico" },
+  {
+    id: "bancolombia",
+    title: "Botón Bancolombia",
+    hint: "Si Fama tiene cuenta",
+  },
+];
 
 export type PayId =
   | "breb"
@@ -222,43 +298,27 @@ export const BOTTLES = [
   { value: 410000, label: "1800" },
 ] as const;
 
-export type ModelId = "dos_tiempos" | "por_entrada" | "mensualidad";
+export type ModelId = "mensualidad";
 
 export const MODELS: Array<{
   id: ModelId;
   title: string;
   subtitle: string;
-  recommended?: boolean;
 }> = [
   {
-    id: "dos_tiempos",
-    title: "Dos tiempos",
-    subtitle:
-      "Empieza cobrando por entrada. Pasa a mensualidad a los 60–90 días o al tercer evento.",
-    recommended: true,
-  },
-  {
-    id: "por_entrada",
-    title: "Por entrada",
-    subtitle: "$1.500 por cover + 4% botella. Casi nada adelante.",
-  },
-  {
     id: "mensualidad",
-    title: "Con mensualidad",
+    title: "Armado + mensual",
     subtitle:
-      "Armado más completo, mensual y 3%. Crece en fechas de $50–60k.",
+      "El armado se paga una vez. A los 60 días, una cuota fija al mes según la pieza: $150.000 el link, $250.000 la boleta, $350.000 mesas. Quien entra paga el cover, sin cargo nuestro.",
   },
 ];
-
-export function chargesPerTicket(model: ModelId) {
-  return model === "por_entrada" || model === "dos_tiempos";
-}
 
 export type ProposalState = {
   today: TodayId[];
   wants: WantId[];
   level: LevelId;
   payments: PayId[];
+  checkout: CheckoutId[];
   cover: number;
   covers: number;
   bottles: number;
@@ -269,29 +329,31 @@ export type ProposalState = {
 
 export const DEFAULT_STATE: ProposalState = {
   today: ["ig_dm", "nequi_mano", "etapas_flyer"],
-  wants: ["boleta", "etapas", "puerta", "mesa_botella"],
+  wants: ["boleta", "etapas"],
   level: "boleteria",
   payments: ["breb", "nequi", "wompi"],
+  checkout: ["pse", "nequi", "tarjeta"],
   cover: 20000,
   covers: 100,
   bottles: 8,
   bottlePrice: 180000,
   nights: 2,
-  model: "dos_tiempos",
+  model: "mensualidad",
 };
 
-export function setupFor(level: LevelId, model: ModelId) {
-  const perTicket = chargesPerTicket(model);
-  if (level === "pagina") return perTicket ? 280_000 : 1_200_000;
-  if (level === "boleteria") return perTicket ? 1_200_000 : 4_500_000;
-  return 8_000_000;
+export function setupFor(level: LevelId) {
+  const found = LEVELS.find((l) => l.id === level);
+  return found?.setup ?? 2_500_000;
 }
 
-export function monthlyFor(level: LevelId, model: ModelId) {
-  if (chargesPerTicket(model)) return 0;
+export function monthlyFor(level: LevelId) {
   if (level === "pagina") return 150_000;
-  if (level === "boleteria") return 450_000;
-  return 800_000;
+  if (level === "boleteria") return 250_000;
+  return 350_000;
+}
+
+export function retainerFor(level: LevelId) {
+  return monthlyFor(level);
 }
 
 export function quote(state: ProposalState) {
@@ -299,23 +361,15 @@ export function quote(state: ProposalState) {
   const barNight = state.bottles * state.bottlePrice;
   const doorMonth = doorNight * state.nights;
   const barMonth = barNight * state.nights;
-  const perTicket = chargesPerTicket(state.model);
-  const casaPct = state.level === "casa_completa" ? 0.02 : 0.03;
+  const isLink = state.level === "pagina";
 
-  const faCover = perTicket
-    ? state.covers * 1500
-    : Math.round(doorNight * casaPct);
-  const faBar = perTicket
-    ? Math.round(barNight * 0.04)
-    : Math.round(barNight * casaPct);
+  const faCover = 0;
+  const faBar = 0;
   const faNight = faCover + faBar;
-  const monthly = monthlyFor(state.level, state.model);
+  const monthly = monthlyFor(state.level);
   const faMonth = faNight * state.nights + monthly;
-  const setup = setupFor(state.level, state.model);
-
-  const buyerPays = perTicket
-    ? state.cover + 1500
-    : state.cover + Math.round(state.cover * 0.03);
+  const setup = setupFor(state.level);
+  const buyerPays = state.cover;
 
   const cheapestPay = state.payments
     .map((id) => PAYMENTS.find((p) => p.id === id))
@@ -343,17 +397,15 @@ export function quote(state: ProposalState) {
     tuboleta: Math.round(state.cover * 0.125),
     eventbrite: eventbriteOn(state.cover),
     wompi: wompiOn(state.cover),
-    perTicket,
+    isLink,
   };
 }
 
 export function levelFromWants(wants: WantId[]): LevelId {
-  if (wants.includes("carta")) return "casa_completa";
-  if (
-    wants.some((w) =>
-      ["boleta", "etapas", "puerta", "mesa_botella", "lista"].includes(w),
-    )
-  ) {
+  if (wants.some((w) => ["mesa_botella", "clientes"].includes(w))) {
+    return "puerta";
+  }
+  if (wants.some((w) => ["boleta", "etapas", "lista", "puerta"].includes(w))) {
     return "boleteria";
   }
   return "pagina";

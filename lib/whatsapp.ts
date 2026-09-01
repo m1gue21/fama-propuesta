@@ -1,12 +1,11 @@
 import {
-  BOTTLES,
+  CHECKOUT,
   LEVELS,
-  MODELS,
-  PAYMENTS,
   TODAY_OPTIONS,
   WANTS,
   cop,
   quote,
+  retainerFor,
   type ProposalState,
 } from "@/lib/offer";
 
@@ -16,8 +15,6 @@ export const FA_WHATSAPP =
 export function buildWhatsAppText(state: ProposalState) {
   const q = quote(state);
   const level = LEVELS.find((l) => l.id === state.level)?.title;
-  const model = MODELS.find((m) => m.id === state.model)?.title;
-  const bottle = BOTTLES.find((b) => b.value === state.bottlePrice)?.label;
   const today = state.today
     .map((id) => TODAY_OPTIONS.find((o) => o.id === id)?.title)
     .filter(Boolean)
@@ -26,29 +23,24 @@ export function buildWhatsAppText(state: ProposalState) {
     .map((id) => WANTS.find((o) => o.id === id)?.title)
     .filter(Boolean)
     .join(", ");
-  const pays = state.payments
-    .map((id) => PAYMENTS.find((p) => p.id === id)?.title)
+  const checkout = state.checkout
+    .map((id) => CHECKOUT.find((m) => m.id === id)?.title)
     .filter(Boolean)
     .join(", ");
 
   return [
-    "Hola FreeAgents — armé la propuesta de Fama MZL.",
+    "Hola FreeAgents — armé Aparta tu noche para Fama MZL.",
     "",
-    `Canal: ${level}`,
-    `Cómo nos pagan: ${model}`,
-    `Setup estimado: ${cop(q.setup)}`,
-    q.monthly ? `Mensual: ${cop(q.monthly)}` : "Mensual: $0 los primeros 60 días",
+    `Tamaño: ${level}`,
+    `Armado (una vez): ${cop(q.setup)}`,
+    `Mensual (a los 60 días): ${cop(retainerFor(state.level))}`,
+    "Quien entra paga el cover, sin cargo nuestro.",
     "",
     `Hoy: ${today || "—"}`,
     `Quiere: ${wants || "—"}`,
-    `Cobros: ${pays || "—"}`,
-    "",
-    `Noche de ejemplo: ${state.covers} covers × ${cop(state.cover)}`,
-    `Mesas: ${state.bottles} × ${bottle ?? cop(state.bottlePrice)}`,
-    `Noches/mes: ${state.nights}`,
-    `Puerta esa noche: ${cop(q.doorNight)} · barra: ${cop(q.barNight)}`,
-    `Fee FreeAgents esa noche: ${cop(q.faNight)}`,
-    `Quien entra paga: ${cop(q.buyerPays)} (vs TuBoleta +${cop(q.tuboleta)})`,
+    ...(state.level !== "pagina"
+      ? [`Pasarela: ${checkout || "por definir (PSE, Nequi, tarjeta…)"}`]
+      : []),
     "",
     "Quiero hablar de un piloto para una fecha.",
   ].join("\n");

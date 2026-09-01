@@ -1,6 +1,6 @@
-# Propuesta interactiva — Fama MZL
+# Propuesta interactiva — Aparta tu noche (Fama MZL)
 
-Página para que Daniel arme el canal de Fama (entradas por etapas, mesa/botella, cobros) y nos mande el resumen por WhatsApp.
+Página para que Daniel arme **Aparta tu noche** (el link, la boleta o la puerta) y nos mande el resumen por WhatsApp.
 
 No es el catálogo genérico de FreeAgents. Está anclada a la oferta de Fama: cover $20k–$60k, carta real, TuBoleta vs Bre-B/Wompi/Bold.
 
@@ -21,15 +21,13 @@ Abre [http://localhost:3000](http://localhost:3000).
 4. Deploy. Copia la URL (`https://….vercel.app`).
 5. Mándala por WhatsApp a Daniel.
 
-WhatsApp abre el enlace en el celular: la página es mobile-first. El botón final arma un mensaje con el nivel, los cobros, la noche de ejemplo y el fee.
+WhatsApp abre el enlace en el celular: la página es mobile-first. El botón final arma un mensaje con el tamaño, el armado (una vez) y el mensual.
 
 ## Qué puede elegir él
 
 - Cómo venden hoy
-- Qué necesita (boleta, etapas, QR, mesa/botella, lista, carta, otras marcas)
-- Hasta dónde: página de la noche · boleta virtual · toda la casa
-- Cómo pagan: Bre-B, transferencia Bancolombia, Nequi, Wompi (PSE/tarjeta), Bold, Mercado Pago
-- Números de una noche (etapa $20/40/50/60, covers, botellas de la carta)
-- Cómo nos pagan: por entrada, con mensualidad, o dos tiempos (recomendado)
+- Qué necesita (carrito → WhatsApp, boleta, etapas, QR, mesa/botella)
+- Hasta dónde: el link de la noche · la boleta · mesas y clientes
+- Cómo nos pagan: armado una vez + mensual a los 60 días ($150k / $250k / $350k). Quien entra paga el cover, sin cargo nuestro.
 
 Textos y precios: `docs/PROPUESTA-DANIEL.md` y `lib/offer.ts`.
