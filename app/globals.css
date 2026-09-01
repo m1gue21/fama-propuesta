@@ -15,10 +15,13 @@
 html {
   background: var(--color-bg);
   color: var(--color-ink);
+  overflow-x: hidden;
 }
 
 body {
   min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: hidden;
   background:
     radial-gradient(1200px 500px at 50% -10%, rgba(224, 181, 103, 0.12), transparent 55%),
     var(--color-bg);

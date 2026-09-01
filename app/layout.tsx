@@ -12,9 +12,9 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
 });
 
-const title = "Fama MZL — Arma el canal de tu noche";
+const title = "Fama MZL — Aparta tu noche";
 const description =
-  "Propuesta de FreeAgents para Fama: entradas por etapas, mesa y botella, cobros que no matan la preventa de $20.000.";
+  "Propuesta de FreeAgents para Fama: el link de la noche, la boleta y la puerta. Cover por etapas, recaudo a tu cuenta.";
 
 export const metadata: Metadata = {
   title,
