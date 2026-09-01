@@ -13,7 +13,7 @@ const PALETTES = [
 ];
 
 const inputCls =
-  "mt-1 w-full rounded-xl border border-line bg-card px-3 py-2.5 text-ink outline-none focus:border-gold";
+  "mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink outline-none focus:border-gold";
 
 export function EventForm({
   initial,
@@ -27,16 +27,21 @@ export function EventForm({
     initial ?? {
       id: "ev-" + Date.now(),
       name: "",
+      series: "Fama",
       subtitle: "Tragos con alma, noches con historia",
       date: new Date().toISOString().slice(0, 10),
       time: "10:00 PM",
       venue: "Fama MZL",
       city: "Manizales",
-      cover: 40000,
+      cover: 20000,
       capacity: 120,
       description: "",
       colors: PALETTES[0],
       status: "published",
+      stages: [
+        { id: "preventa", label: "Preventa", price: 20000 },
+        { id: "puerta", label: "Puerta", price: 40000 },
+      ],
     },
   );
 
@@ -46,15 +51,16 @@ export function EventForm({
 
   function save() {
     if (!form.name.trim()) return;
-    if (initial) updateEvent(form);
-    else addEvent(form);
+    const cover = form.stages[0]?.price ?? form.cover;
+    if (initial) updateEvent({ ...form, cover });
+    else addEvent({ ...form, cover });
     onCancel();
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-gold/40 bg-card p-5">
+    <div className="mt-6 rounded-2xl border border-gold/40 bg-card p-4 sm:p-5">
       <p className="font-serif text-xl">
-        {initial ? "Editar evento" : "Nuevo evento"}
+        {initial ? "Editar fecha" : "Nueva fecha"}
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="block sm:col-span-2">
@@ -63,7 +69,15 @@ export function EventForm({
             className={inputCls}
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
-            placeholder="Fama — Noche de House"
+            placeholder="Precupido"
+          />
+        </label>
+        <label className="block">
+          <span className="text-sm text-muted">Serie</span>
+          <input
+            className={inputCls}
+            value={form.series}
+            onChange={(e) => set("series", e.target.value)}
           />
         </label>
         <label className="block">
@@ -92,20 +106,19 @@ export function EventForm({
           />
         </label>
         <label className="block">
-          <span className="text-sm text-muted">Ciudad</span>
-          <input
-            className={inputCls}
-            value={form.city}
-            onChange={(e) => set("city", e.target.value)}
-          />
-        </label>
-        <label className="block">
-          <span className="text-sm text-muted">Cover ($)</span>
+          <span className="text-sm text-muted">Preventa ($)</span>
           <input
             type="number"
             className={inputCls}
-            value={form.cover}
-            onChange={(e) => set("cover", Number(e.target.value))}
+            value={form.stages[0]?.price ?? form.cover}
+            onChange={(e) => {
+              const price = Number(e.target.value);
+              const stages = form.stages.length
+                ? form.stages.map((s, i) => (i === 0 ? { ...s, price } : s))
+                : [{ id: "preventa", label: "Preventa", price }];
+              set("stages", stages);
+              set("cover", price);
+            }}
           />
         </label>
         <label className="block">
@@ -118,7 +131,7 @@ export function EventForm({
           />
         </label>
         <label className="block sm:col-span-2">
-          <span className="text-sm text-muted">Descripción</span>
+          <span className="text-sm text-muted">Qué dice esta noche</span>
           <textarea
             className={inputCls}
             rows={3}
@@ -127,8 +140,8 @@ export function EventForm({
           />
         </label>
         <div className="sm:col-span-2">
-          <span className="text-sm text-muted">Color del flyer</span>
-          <div className="mt-2 flex gap-2">
+          <span className="text-sm text-muted">Color</span>
+          <div className="mt-2 flex flex-wrap gap-2">
             {PALETTES.map((p) => (
               <button
                 key={p.from + p.to}
@@ -138,9 +151,7 @@ export function EventForm({
                 style={{
                   background: `linear-gradient(135deg, ${p.from}, ${p.to})`,
                   outline:
-                    form.colors.from === p.from
-                      ? "2px solid #e0b567"
-                      : "none",
+                    form.colors.from === p.from ? "2px solid #e0b567" : "none",
                 }}
               />
             ))}
@@ -151,18 +162,20 @@ export function EventForm({
             type="checkbox"
             className="accent-gold"
             checked={form.status === "published"}
-            onChange={(e) => set("status", e.target.checked ? "published" : "draft")}
+            onChange={(e) =>
+              set("status", e.target.checked ? "published" : "draft")
+            }
           />
-          Publicado (visible para el cliente)
+          Publicada (la ve el comprador)
         </label>
       </div>
-      <div className="mt-5 flex gap-3">
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           onClick={save}
           className="h-11 rounded-full bg-gold px-5 text-sm font-medium text-bg"
         >
-          {initial ? "Guardar cambios" : "Crear evento"}
+          {initial ? "Guardar" : "Publicar fecha"}
         </button>
         <button
           type="button"

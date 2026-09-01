@@ -1,107 +1,96 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, LogIn, LogOut, ShieldOff, ShieldCheck, QrCode } from "lucide-react";
+import { Search, LogIn, LogOut, ShieldOff, ShieldCheck } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { useStore } from "@/lib/store";
-import { cop, makeQRdata } from "@/lib/utils";
+import { cop, makeQRdata, inOutLabel } from "@/lib/utils";
 import type { Attendee, Event as FamaEvent } from "@/lib/types";
+import { LevelHint } from "@/components/chrome";
 
 export default function PuertaPage() {
   const { events, attendees, checkIn, checkOut, toggleBan } = useStore();
   const [query, setQuery] = useState("");
   const [sel, setSel] = useState<string | null>(null);
-
   const eventOf = (id: string) => events.find((e) => e.id === id);
+
+  const scannable = attendees.filter((a) => a.status === "pagado");
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return attendees;
-    return attendees.filter(
+    if (!q) return scannable;
+    return scannable.filter(
       (a) =>
         a.name.toLowerCase().includes(q) ||
         a.email.toLowerCase().includes(q) ||
         a.id.toLowerCase().includes(q),
     );
-  }, [query, attendees]);
+  }, [query, scannable]);
 
   const selected = sel ? attendees.find((a) => a.id === sel) : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div>
-        <p className="text-[11px] tracking-[0.18em] text-gold uppercase">
-          Panel de control
-        </p>
-        <h1 className="mt-1 font-serif text-3xl text-balance">Puerta</h1>
-        <p className="mt-2 text-sm text-muted">
-          Busca a la persona y marca su entrada o salida. Sirve para validar
-          el QR en tiempo real mientras entra la gente.
-        </p>
-
-        <div className="mt-6 flex items-center gap-2 rounded-2xl border border-line bg-card px-3">
-          <Search className="size-4 text-muted" />
-          <input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSel(null);
-            }}
-            placeholder="Buscar por nombre, correo o boleta…"
-            className="w-full bg-transparent px-2 py-3 outline-none"
-            autoFocus
-          />
-        </div>
-
-        <div className="mt-4 space-y-2">
-          {results.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted">
-              Sin resultados.
-            </p>
-          )}
-          {results.map((a) => {
-            const event = eventOf(a.eventId);
-            const active = sel === a.id;
-            return (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => setSel(active ? null : a.id)}
-                className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left ${
-                  active ? "border-gold bg-gold/10" : "border-line bg-card"
-                }`}
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{a.name}</p>
-                  <p className="text-xs text-muted">
-                    {event?.name} · {a.ticketType}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  {a.banned ? (
-                    <span className="rounded-full bg-err/15 px-2 py-0.5 text-[11px] font-medium text-err">
-                      Anulada
-                    </span>
-                  ) : a.inside ? (
-                    <span className="rounded-full bg-ok/15 px-2 py-0.5 text-[11px] font-medium text-ok">
-                      Adentro
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-line/60 px-2 py-0.5 text-[11px] font-medium text-muted">
-                      Fuera
-                    </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+    <div>
+      <p className="text-[11px] tracking-[0.18em] text-gold uppercase">
+        La boleta
+      </p>
+      <h1 className="mt-1 font-serif text-2xl sm:text-3xl">Puerta</h1>
+      <p className="mt-2 text-sm text-muted">
+        Cada QR cuenta entradas y salidas. Se gestiona desde el admin.
+      </p>
+      <div className="mt-4">
+        <LevelHint />
       </div>
 
-      <TicketPanel
-        attendee={selected ?? undefined}
-        event={eventOf(selected?.eventId ?? "")}
-      />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div>
+          <div className="flex items-center gap-2 rounded-2xl border border-line bg-card px-3">
+            <Search className="size-4 shrink-0 text-muted" />
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSel(null);
+              }}
+              placeholder="Nombre o boleta…"
+              className="w-full min-w-0 bg-transparent px-2 py-3 outline-none"
+            />
+          </div>
+          <div className="mt-4 space-y-2">
+            {results.map((a) => {
+              const event = eventOf(a.eventId);
+              const active = sel === a.id;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() => setSel(active ? null : a.id)}
+                  className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left ${
+                    active ? "border-gold bg-gold/10" : "border-line bg-card"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{a.name}</p>
+                    <p className="truncate text-xs text-muted">
+                      {event?.name} · {a.ticketType} · {inOutLabel(a.movements)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-line px-2 py-0.5 text-[11px] text-muted">
+                    {a.banned ? "Anulada" : a.inside ? "Adentro" : "Fuera"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <TicketPanel
+          attendee={selected ?? undefined}
+          event={eventOf(selected?.eventId ?? "")}
+          checkIn={checkIn}
+          checkOut={checkOut}
+          toggleBan={toggleBan}
+        />
+      </div>
     </div>
   );
 }
@@ -109,19 +98,22 @@ export default function PuertaPage() {
 function TicketPanel({
   attendee,
   event,
+  checkIn,
+  checkOut,
+  toggleBan,
 }: {
   attendee?: Attendee;
   event?: FamaEvent;
+  checkIn: (id: string) => void;
+  checkOut: (id: string) => void;
+  toggleBan: (id: string) => void;
 }) {
-  const { checkIn, checkOut, toggleBan } = useStore();
-
   return (
     <aside className="h-fit rounded-2xl border border-line bg-card p-5 lg:sticky lg:top-6">
       {!attendee || !event ? (
-        <div className="py-10 text-center text-sm text-muted">
-          Selecciona una boleta para ver su QR, validar entrada/salida o
-          anularla.
-        </div>
+        <p className="py-8 text-center text-sm text-muted">
+          Elige a alguien para ver el QR y marcar entrada.
+        </p>
       ) : (
         <>
           <QRCodeCanvas
@@ -130,7 +122,7 @@ function TicketPanel({
             fgColor="#f4efe6"
             bgColor="#16120e"
             level="M"
-            className="mx-auto rounded-xl"
+            className="mx-auto"
           />
           <div className="mt-4 text-center">
             <p className="font-medium">{attendee.name}</p>
@@ -138,18 +130,10 @@ function TicketPanel({
               {event.name} · {attendee.ticketType}
             </p>
             <p className="mt-1 text-gold-2">{cop(attendee.amount)}</p>
+            <p className="mt-1 text-xs text-muted">
+              {inOutLabel(attendee.movements)}
+            </p>
           </div>
-
-          <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
-            <QrCode className="size-3.5" />
-            <span>
-              {attendee.movements.filter((x) => x.type === "in").length}{" "}
-              entradas ·{" "}
-              {attendee.movements.filter((x) => x.type === "out").length}{" "}
-              salidas
-            </span>
-          </div>
-
           <div className="mt-5 flex flex-col gap-2">
             {!attendee.banned &&
               (attendee.inside ? (
@@ -158,7 +142,7 @@ function TicketPanel({
                   onClick={() => checkOut(attendee.id)}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line text-sm"
                 >
-                  <LogOut className="size-4" /> Registrar salida
+                  <LogOut className="size-4" /> Salida
                 </button>
               ) : (
                 <button
@@ -166,55 +150,24 @@ function TicketPanel({
                   onClick={() => checkIn(attendee.id)}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gold text-sm font-medium text-bg"
                 >
-                  <LogIn className="size-4" /> Registrar entrada
+                  <LogIn className="size-4" /> Entrada
                 </button>
               ))}
             <button
               type="button"
               onClick={() => toggleBan(attendee.id)}
-              className={
-                attendee.banned
-                  ? "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ok/15 text-sm font-medium text-ok"
-                  : "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-err/15 text-sm font-medium text-err"
-              }
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-err/15 text-sm font-medium text-err"
             >
               {attendee.banned ? (
                 <>
-                  <ShieldCheck className="size-4" /> Reactivar boleta
+                  <ShieldCheck className="size-4" /> Reactivar
                 </>
               ) : (
                 <>
-                  <ShieldOff className="size-4" /> Anular boleta
+                  <ShieldOff className="size-4" /> Anular
                 </>
               )}
             </button>
-          </div>
-
-          <div className="mt-5 border-t border-line pt-4">
-            <p className="text-[11px] tracking-wide text-muted uppercase">
-              Historial
-            </p>
-            <ul className="mt-2 space-y-1.5">
-              {attendee.movements.length === 0 && (
-                <li className="text-sm text-muted">Sin movimientos aún.</li>
-              )}
-              {[...attendee.movements]
-                .reverse()
-                .map((mvr) => (
-                  <li key={mvr.id} className="flex justify-between text-sm">
-                    <span className={mvr.type === "in" ? "text-ok" : "text-muted"}>
-                      {mvr.type === "in" ? "Entrada" : "Salida"}
-                    </span>
-                    <span className="text-muted">
-                      {new Date(mvr.at).toLocaleTimeString("es-CO", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}{" "}
-                      · {new Date(mvr.at).toLocaleDateString("es-CO")}
-                    </span>
-                  </li>
-                ))}
-            </ul>
           </div>
         </>
       )}

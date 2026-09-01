@@ -17,6 +17,8 @@ export function makeQRdata(event: Event, attendee: Attendee) {
   });
 }
 
-export function eventSlug(event: Event) {
-  return `${event.id}`;
+export function inOutLabel(movements: { type: string }[]) {
+  const ins = movements.filter((m) => m.type === "in").length;
+  const outs = movements.filter((m) => m.type === "out").length;
+  return `${ins} entrada${ins === 1 ? "" : "s"} · ${outs} salida${outs === 1 ? "" : "s"}`;
 }

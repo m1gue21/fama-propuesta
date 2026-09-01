@@ -8,18 +8,34 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Attendee, Event, Movement } from "./types";
-import { SEED_EVENTS, SEED_ATTENDEES } from "./seed";
+import type { Attendee, Client, Event, Movement, Table } from "./types";
+import {
+  SEED_ATTENDEES,
+  SEED_CLIENTS,
+  SEED_EVENTS,
+  SEED_TABLES,
+} from "./seed";
 
-const KEY = "fama-admin-v2";
+const KEY = "fama-admin-v4";
 
 interface Store {
   events: Event[];
   attendees: Attendee[];
+  tables: Table[];
+  clients: Client[];
   addEvent: (e: Event) => void;
   updateEvent: (e: Event) => void;
   deleteEvent: (id: string) => void;
   addAttendee: (a: Attendee) => void;
+  confirmOrder: (id: string) => void;
+  attachReceipt: (id: string) => void;
+  reserveTable: (
+    tableId: string,
+    name: string,
+    bottle: string,
+    attendeeId?: string,
+  ) => void;
+  freeTable: (tableId: string) => void;
   checkIn: (attendeeId: string, at?: string) => void;
   checkOut: (attendeeId: string, at?: string) => void;
   toggleBan: (attendeeId: string) => void;
@@ -29,12 +45,25 @@ interface Store {
 const StoreContext = createContext<Store | null>(null);
 
 function makeMovement(type: "in" | "out", at?: string): Movement {
-  return { id: "m" + Date.now() + Math.random().toString(16).slice(2, 6), type, at: at ?? new Date().toISOString() };
+  return {
+    id: "m" + Date.now() + Math.random().toString(16).slice(2, 6),
+    type,
+    at: at ?? new Date().toISOString(),
+  };
 }
+
+const empty = {
+  events: SEED_EVENTS,
+  attendees: SEED_ATTENDEES,
+  tables: SEED_TABLES,
+  clients: SEED_CLIENTS,
+};
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<Event[]>(SEED_EVENTS);
   const [attendees, setAttendees] = useState<Attendee[]>(SEED_ATTENDEES);
+  const [tables, setTables] = useState<Table[]>(SEED_TABLES);
+  const [clients, setClients] = useState<Client[]>(SEED_CLIENTS);
   const hydrated = useRef(false);
 
   useEffect(() => {
@@ -44,6 +73,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.events)) setEvents(parsed.events);
         if (Array.isArray(parsed.attendees)) setAttendees(parsed.attendees);
+        if (Array.isArray(parsed.tables)) setTables(parsed.tables);
+        if (Array.isArray(parsed.clients)) setClients(parsed.clients);
       }
     } catch {
       /* ignore */
@@ -53,8 +84,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated.current) return;
-    localStorage.setItem(KEY, JSON.stringify({ events, attendees }));
-  }, [events, attendees]);
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ events, attendees, tables, clients }),
+    );
+  }, [events, attendees, tables, clients]);
 
   function addEvent(e: Event) {
     setEvents((prev) => [e, ...prev]);
@@ -65,9 +99,52 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   function deleteEvent(id: string) {
     setEvents((prev) => prev.filter((x) => x.id !== id));
     setAttendees((prev) => prev.filter((x) => x.eventId !== id));
+    setTables((prev) => prev.filter((x) => x.eventId !== id));
   }
   function addAttendee(a: Attendee) {
     setAttendees((prev) => [a, ...prev]);
+  }
+  function confirmOrder(id: string) {
+    setAttendees((prev) =>
+      prev.map((x) =>
+        x.id === id ? { ...x, status: "pagado", channel: x.channel } : x,
+      ),
+    );
+  }
+  function attachReceipt(id: string) {
+    setAttendees((prev) =>
+      prev.map((x) =>
+        x.id === id ? { ...x, receipt: true, status: "comprobante" } : x,
+      ),
+    );
+  }
+  function reserveTable(
+    tableId: string,
+    name: string,
+    bottle: string,
+    attendeeId?: string,
+  ) {
+    setTables((prev) =>
+      prev.map((t) =>
+        t.id === tableId ? { ...t, reservedBy: name, bottle } : t,
+      ),
+    );
+    if (attendeeId) {
+      setAttendees((prev) =>
+        prev.map((a) =>
+          a.id === attendeeId ? { ...a, tableId, bottle } : a,
+        ),
+      );
+    }
+  }
+  function freeTable(tableId: string) {
+    setTables((prev) =>
+      prev.map((t) =>
+        t.id === tableId
+          ? { ...t, reservedBy: undefined, bottle: undefined }
+          : t,
+      ),
+    );
   }
   function checkIn(attendeeId: string, at?: string) {
     setAttendees((prev) =>
@@ -103,8 +180,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   }
   function reset() {
-    setEvents(SEED_EVENTS);
-    setAttendees(SEED_ATTENDEES);
+    setEvents(empty.events);
+    setAttendees(empty.attendees);
+    setTables(empty.tables);
+    setClients(empty.clients);
   }
 
   return (
@@ -112,10 +191,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       value={{
         events,
         attendees,
+        tables,
+        clients,
         addEvent,
         updateEvent,
         deleteEvent,
         addAttendee,
+        confirmOrder,
+        attachReceipt,
+        reserveTable,
+        freeTable,
         checkIn,
         checkOut,
         toggleBan,

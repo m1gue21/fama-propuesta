@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
+import { DemoProvider } from "@/lib/demo";
+import { AppChrome } from "@/components/chrome-app";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -14,9 +16,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Fama Admin — Administrador de eventos",
+  title: "Fama — Aparta tu noche (demo)",
   description:
-    "MVP del administrador de eventos de Fama MZL: crea eventos, ve los registrados y sus QR, y deja que la gente pague y reciba su entrada.",
+    "Demo de las tres piezas: el link, la boleta, y mesas y clientes. Vista admin y comprador.",
 };
 
 export default function RootLayout({
@@ -26,8 +28,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className={`${outfit.variable} ${fraunces.variable}`}>
-      <body className="font-sans antialiased">
-        <StoreProvider>{children}</StoreProvider>
+      <body className="overflow-x-clip font-sans antialiased">
+        <StoreProvider>
+          <DemoProvider>
+            <AppChrome>{children}</AppChrome>
+          </DemoProvider>
+        </StoreProvider>
       </body>
     </html>
   );
